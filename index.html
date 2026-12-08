@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,7 +7,7 @@
 
 <title>Minha Localização</title>
 
-<style> 
+<style>
 
 *{ box-sizing:border-box; }
 
@@ -23,22 +24,20 @@ body{
     gap:12px;
     overflow-x:hidden;
 
-    background: linear-gradient(120deg,
+    background:linear-gradient(120deg,
         #00b34a,
         #ffd600,
         #1e4fff
     );
 
-    background-size: 400% 400%;
-
-    /* 🔥 DOBRO MAIS RÁPIDO */
-    animation: brasilFlow 8s ease-in-out infinite;
+    background-size:400% 400%;
+    animation:brasilFlow 8s ease-in-out infinite;
 }
 
 @keyframes brasilFlow {
-    0%   { background-position:0% 50%; filter:saturate(1.4) brightness(1.03); }
-    50%  { background-position:100% 50%; filter:saturate(1.6) brightness(1.06); }
-    100% { background-position:0% 50%; filter:saturate(1.4) brightness(1.03); }
+    0%{background-position:0% 50%;filter:saturate(1.4) brightness(1.03);}
+    50%{background-position:100% 50%;filter:saturate(1.6) brightness(1.06);}
+    100%{background-position:0% 50%;filter:saturate(1.4) brightness(1.03);}
 }
 
 /* ===== AVISO ===== */
@@ -64,7 +63,7 @@ body{
     padding:20px;
     color:#fff;
     box-shadow:0 10px 25px rgba(0,0,0,.6);
-    backdrop-filter: blur(6px);
+    backdrop-filter:blur(6px);
 }
 
 .titulo{
@@ -91,7 +90,7 @@ body{
     word-break:break-word;
 }
 
-.endereco div{ margin-bottom:4px; }
+.endereco div{margin-bottom:4px;}
 
 .botoes{
     display:flex;
@@ -100,7 +99,7 @@ body{
     flex-wrap:wrap;
 }
 
-/* ===== BOTÕES SUAVES ===== */
+/* ===== BOTÕES ===== */
 button{
     flex:1;
     border:none;
@@ -111,27 +110,26 @@ button{
     color:#fff;
     font-weight:500;
 
-    background: linear-gradient(120deg,
+    background:linear-gradient(120deg,
         #00a844,
         #e6c200,
         #1f4bd6
     );
 
-    background-size: 250% 250%;
-    animation: botaoFlow 10s ease-in-out infinite;
-
-    transition: transform 0.15s ease, filter 0.15s ease;
+    background-size:250% 250%;
+    animation:botaoFlow 10s ease-in-out infinite;
+    transition:transform 0.15s ease,filter 0.15s ease;
 }
 
 button:hover{
-    transform: scale(1.03);
-    filter: brightness(1.05);
+    transform:scale(1.03);
+    filter:brightness(1.05);
 }
 
 @keyframes botaoFlow {
-    0%   { background-position:0% 50%; }
-    50%  { background-position:100% 50%; }
-    100% { background-position:0% 50%; }
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
 }
 
 .status{
@@ -162,7 +160,7 @@ button:hover{
     text-shadow:0 1px 2px rgba(0,0,0,.5);
 }
 
-.footer strong{ color:#fff; }
+.footer strong{color:#fff;}
 
 </style>
 </head>
@@ -230,104 +228,136 @@ Qualquer tentativa de manipulação ocorre apenas localmente no dispositivo do u
 <script>
 
 function atualizarFooterData(){
-    const hoje = new Date();
-    document.getElementById("dataFooter").textContent =
+    const hoje=new Date();
+    document.getElementById("dataFooter").textContent=
     hoje.toLocaleDateString("pt-BR");
 }
 atualizarFooterData();
 
-let latitudeAtual = null;
-let longitudeAtual = null;
+let latitudeAtual=null;
+let longitudeAtual=null;
 
 function atualizarDataHora(){
-    const agora = new Date();
-    document.getElementById("data").textContent = agora.toLocaleDateString("pt-BR");
-    document.getElementById("hora").textContent = agora.toLocaleTimeString("pt-BR");
+    const agora=new Date();
+    document.getElementById("data").textContent=agora.toLocaleDateString("pt-BR");
+    document.getElementById("hora").textContent=agora.toLocaleTimeString("pt-BR");
 }
 setInterval(atualizarDataHora,1000);
 atualizarDataHora();
 
 async function atualizarEndereco(latitude,longitude){
     try{
-        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
-        const d = await r.json();
-        const e = d.address || {};
+        const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+        const d=await r.json();
+        const e=d.address||{};
 
-        document.getElementById("rua").textContent =
-        (e.road || "Rua não encontrada") + (e.house_number ? ", "+e.house_number : "");
+        document.getElementById("rua").textContent=
+        (e.road||"Rua não encontrada")+(e.house_number?", "+e.house_number:"");
 
-        document.getElementById("bairro").textContent =
-        e.suburb || e.neighbourhood || "";
+        document.getElementById("bairro").textContent=
+        e.suburb||e.neighbourhood||"";
 
-        document.getElementById("cidade").textContent =
-        e.city || e.town || e.village || "";
+        document.getElementById("cidade").textContent=
+        e.city||e.town||e.village||"";
 
-        document.getElementById("estado").textContent = e.state || "";
-        document.getElementById("cep").textContent = e.postcode ? "CEP: "+e.postcode : "";
-        document.getElementById("pais").textContent = e.country || "";
+        document.getElementById("estado").textContent=e.state||"";
+        document.getElementById("cep").textContent=e.postcode?"CEP: "+e.postcode:"";
+        document.getElementById("pais").textContent=e.country||"";
 
-    } catch(e){
-        document.getElementById("status").textContent = "Erro ao obter endereço.";
+    }catch(e){
+        document.getElementById("status").textContent="Erro ao obter endereço.";
     }
 }
 
 function autorizarLocalizacao(){
 
-    const status = document.getElementById("status");
-    status.textContent = "Obtendo localização...";
+    const status=document.getElementById("status");
+    status.textContent="Obtendo localização...";
 
-    navigator.geolocation.watchPosition(async (pos)=>{
+    navigator.geolocation.watchPosition(async(pos)=>{
 
-        latitudeAtual = pos.coords.latitude;
-        longitudeAtual = pos.coords.longitude;
+        latitudeAtual=pos.coords.latitude;
+        longitudeAtual=pos.coords.longitude;
 
-        document.getElementById("coordenadas").textContent =
+        document.getElementById("coordenadas").textContent=
         latitudeAtual.toFixed(6)+", "+longitudeAtual.toFixed(6);
 
-        document.getElementById("googleMaps").href =
+        document.getElementById("googleMaps").href=
         `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
 
         await atualizarEndereco(latitudeAtual,longitudeAtual);
 
-        status.textContent = "Atualizado.";
+        status.textContent="Atualizado.";
 
+    },(erro)=>{
+        status.textContent="Não foi possível obter a localização.";
     });
 }
 
+/* ===== MENSAGEM RGB PARA DISCORD ===== */
+
 function montarTexto(){
-    let t = `📍 MINHA LOCALIZAÇÃO
 
-Data: ${document.getElementById("data").textContent}
-Hora: ${document.getElementById("hora").textContent}
+    const data=document.getElementById("data").textContent;
+    const hora=document.getElementById("hora").textContent;
+    const coordenadas=document.getElementById("coordenadas").textContent;
 
-Coordenadas:
-${document.getElementById("coordenadas").textContent}
+    const rua=document.getElementById("rua").textContent;
+    const bairro=document.getElementById("bairro").textContent;
+    const cidade=document.getElementById("cidade").textContent;
+    const estado=document.getElementById("estado").textContent;
+    const cep=document.getElementById("cep").textContent;
+    const pais=document.getElementById("pais").textContent;
 
-Endereço:
-${document.getElementById("rua").textContent}
-${document.getElementById("cidade").textContent}
-${document.getElementById("estado").textContent}
-${document.getElementById("pais").textContent}`;
+    const mapa=latitudeAtual!==null
+        ?`https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`
+        :"Localização ainda não disponível";
 
-    if(latitudeAtual){
-        t += `\n\nhttps://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
-    }
-    return t;
+    const endereco=[
+        rua,bairro,cidade,estado,cep,pais
+    ].filter(Boolean).join("\n");
+
+    return [
+"```ansi",
+"\u001b[35m╔══════════════════════════════════════╗",
+"║       📍 GPS TRACKER - LOCALIZAÇÃO     ║",
+"╠══════════════════════════════════════╣",
+"\u001b[36m║ 📅 DATA: "+data,
+"║ 🕒 HORA: "+hora,
+"║",
+"║ 🌎 COORDENADAS GPS:",
+"║ "+coordenadas,
+"║",
+"║ 📌 ENDEREÇO:",
+"║ "+endereco.replace(/\n/g,"\n║ "),
+"║",
+"\u001b[35m╠══════════════════════════════════════╣",
+"\u001b[36m║ 🗺️ GOOGLE MAPS:",
+"║ "+mapa,
+"\u001b[35m╚══════════════════════════════════════╝",
+"```"
+    ].join("\n");
 }
 
-function compartilhar(){
-    try {
-        const texto = montarTexto();
+async function compartilhar(){
 
-        if (navigator.share) {
-            navigator.share({ text: texto });
-        } else {
-            navigator.clipboard.writeText(texto);
+    try{
+
+        const texto=montarTexto();
+
+        if(navigator.share){
+            await navigator.share({text:texto});
+        }else{
+            await navigator.clipboard.writeText(texto);
             alert("Copiado para compartilhar.");
         }
-    } catch (err) {
-        alert("Erro ao compartilhar.");
-        console.error(err);
+
+    }catch(err){
+
+        if(err.name!=="AbortError"){
+            alert("Erro ao compartilhar.");
+            console.error(err);
+        }
     }
 }
 
