@@ -430,7 +430,7 @@ function autorizarLocalizacao(){
     });
 }
 
-/* ===== MENSAGEM RGB PARA DISCORD ===== */
+/* ===== MENSAGEM AZUL E CIANO PARA DISCORD ===== */
 
 function montarTexto(){
 
@@ -453,22 +453,17 @@ function montarTexto(){
 
     return [
 "```ansi",
-"\u001b[35m╔══════════════════════════════════════╗",
-"║       📍 GPS TRACKER - LOCALIZAÇÃO     ║",
-"╠══════════════════════════════════════╣",
-"\u001b[36m║ 📅 DATA: "+data,
-"║ 🕒 HORA: "+hora,
-"║",
-"║ 🌎 COORDENADAS GPS:",
-"║ "+coordenadas,
-"║",
-"║ 📌 ENDEREÇO:",
-"║ "+endereco.replace(/\n/g,"\n║ "),
-"║",
-"\u001b[35m╠══════════════════════════════════════╣",
-"\u001b[36m║ 🗺️ GOOGLE MAPS:",
-"║ "+mapa,
-"\u001b[35m╚══════════════════════════════════════╝",
+"\u001b[1;34mGPS TRACKER",
+"\u001b[0;34m====================",
+"\u001b[0;36mDATA \u001b[0;37m"+data,
+"\u001b[0;36mHORA \u001b[1;34m"+hora,
+"\u001b[0;34m====================",
+"\u001b[0;36mGPS",
+"\u001b[0;37m"+coordenadas,
+"\u001b[0;36mENDEREÇO",
+"\u001b[0;37m"+endereco,
+"\u001b[0;36mMAPA",
+"\u001b[0;37m"+mapa,
 "```"
     ].join("\n");
 }
