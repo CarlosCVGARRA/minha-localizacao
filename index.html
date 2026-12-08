@@ -8,9 +8,8 @@
 
 <style>
 
-*{box-sizing:border-box;}
+*{ box-sizing:border-box; }
 
-/* ===== FUNDO BRASIL ===== */
 body{
     margin:0;
     font-family:'Segoe UI',Tahoma,sans-serif;
@@ -33,7 +32,7 @@ body{
     animation:brasilFlow 8s ease-in-out infinite;
 }
 
-@keyframes brasilFlow{
+@keyframes brasilFlow {
     0%{background-position:0% 50%;filter:saturate(1.4) brightness(1.03);}
     50%{background-position:100% 50%;filter:saturate(1.6) brightness(1.06);}
     100%{background-position:0% 50%;filter:saturate(1.4) brightness(1.03);}
@@ -98,7 +97,7 @@ body{
     flex-wrap:wrap;
 }
 
-/* ===== BOTÕES PRINCIPAIS ===== */
+/* ===== BOTÕES ===== */
 button{
     flex:1;
     border:none;
@@ -117,12 +116,13 @@ button{
 
     background-size:250% 250%;
     animation:botaoFlow 10s ease-in-out infinite;
-    transition:transform .15s ease,filter .15s ease;
+
+    transition:transform 0.15s ease,filter 0.15s ease;
 }
 
 button:hover{
     transform:scale(1.03);
-    filter:brightness(1.08);
+    filter:brightness(1.05);
 }
 
 @keyframes botaoFlow{
@@ -150,129 +150,6 @@ button:hover{
     font-size:15px;
 }
 
-/* ===== BOTÕES DISCORD E WHATSAPP ===== */
-.botoes-app{
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    gap:12px;
-    margin-top:12px;
-}
-
-.app-btn{
-    flex:0 0 56px;
-    width:56px;
-    min-width:56px;
-    height:56px;
-    min-height:56px;
-    padding:0;
-    border:none;
-    border-radius:13px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:#fff;
-    cursor:pointer;
-    font-size:0;
-    font-weight:800;
-    transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
-    animation:none;
-}
-
-.app-btn:hover{
-    transform:translateY(-3px);
-    filter:brightness(1.12);
-}
-
-.app-btn:active{
-    transform:scale(.97);
-}
-
-.app-btn svg{
-    width:27px;
-    height:27px;
-    display:block;
-    flex-shrink:0;
-}
-
-.discord-btn{
-    background:#5865F2;
-    box-shadow:0 5px 16px rgba(88,101,242,.35);
-}
-
-.discord-btn:hover{
-    box-shadow:0 7px 22px rgba(88,101,242,.55);
-}
-
-.whatsapp-btn{
-    background:#25D366;
-    box-shadow:0 5px 16px rgba(37,211,102,.30);
-}
-
-.whatsapp-btn:hover{
-    box-shadow:0 7px 22px rgba(37,211,102,.5);
-}
-
-/* ===== ALERTA ===== */
-.alerta-fundo{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:9999;
-    background:rgba(0,0,0,.75);
-    backdrop-filter:blur(5px);
-    justify-content:center;
-    align-items:center;
-    padding:20px;
-}
-
-.alerta-fundo.ativo{
-    display:flex;
-}
-
-.alerta-caixa{
-    width:350px;
-    max-width:100%;
-    background:#1c1c27;
-    border:1px solid #A855F7;
-    border-radius:16px;
-    padding:25px 20px;
-    text-align:center;
-    color:#fff;
-    box-shadow:0 0 25px rgba(168,85,247,.25);
-    animation:alertaEntrada .2s ease-out;
-}
-
-@keyframes alertaEntrada{
-    from{transform:scale(.92);opacity:0;}
-    to{transform:scale(1);opacity:1;}
-}
-
-.alerta-icone{
-    font-size:38px;
-    margin-bottom:12px;
-}
-
-.alerta-titulo{
-    font-size:19px;
-    font-weight:600;
-    color:#C084FC;
-    margin-bottom:12px;
-}
-
-.alerta-mensagem{
-    font-size:14px;
-    line-height:1.5;
-    color:#ccc;
-    margin-bottom:20px;
-}
-
-.alerta-caixa button{
-    width:100%;
-    background:linear-gradient(120deg,#A855F7,#3B82F6);
-    animation:none;
-}
-
 /* ===== FOOTER ===== */
 .footer{
     text-align:center;
@@ -283,6 +160,99 @@ button:hover{
 }
 
 .footer strong{color:#fff;}
+
+/* ===== TELA DE AUTORIZAÇÃO ===== */
+.modal-localizacao{
+    position:fixed;
+    inset:0;
+    z-index:9999;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    background:rgba(0,0,0,.78);
+    backdrop-filter:blur(7px);
+}
+
+.modal-localizacao.ativo{
+    display:flex;
+}
+
+.modal-conteudo{
+    width:100%;
+    max-width:340px;
+    background:#171725;
+    border:1px solid #303044;
+    border-radius:20px;
+    padding:28px 22px;
+    text-align:center;
+    color:#fff;
+    box-shadow:0 15px 45px rgba(0,0,0,.5);
+    animation:entradaModal .25s ease;
+}
+
+@keyframes entradaModal{
+    from{opacity:0;transform:translateY(12px) scale(.97);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+}
+
+.icone-localizacao{
+    width:64px;
+    height:64px;
+    margin:0 auto 16px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(53,219,131,.13);
+    color:#35db83;
+    font-size:30px;
+}
+
+.modal-conteudo h2{
+    font-size:21px;
+    margin:0 0 10px;
+}
+
+.modal-conteudo p{
+    color:#b9bac8;
+    font-size:13px;
+    line-height:1.5;
+    margin:0 0 22px;
+}
+
+.botao-autorizar{
+    width:100%;
+    border:none;
+    border-radius:11px;
+    padding:14px;
+    background:#13a65a;
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    animation:none;
+    transition:background .2s,transform .2s;
+}
+
+.botao-autorizar:hover{
+    background:#0d914d;
+    transform:scale(1.02);
+}
+
+.modal-mensagem{
+    color:#f5d547;
+    font-size:12px;
+    margin-top:14px;
+    min-height:16px;
+}
+
+/* ===== RESPONSIVO ===== */
+@media(max-width:480px){
+    .painel{padding:16px;}
+    .titulo{font-size:25px;}
+    .valor{font-size:16px;}
+}
 
 </style>
 </head>
@@ -337,29 +307,6 @@ Qualquer tentativa de manipulação ocorre apenas localmente no dispositivo do u
         <button onclick="compartilhar()">📤 Compartilhar</button>
     </div>
 
-    <!-- ===== DISCORD E WHATSAPP ===== -->
-    <div class="botoes-app">
-
-        <button class="app-btn discord-btn" onclick="compartilharDiscord()" aria-label="Compartilhar pelo Discord" title="Discord">
-
-            <!-- SÍMBOLO DISCORD -->
-            <svg viewBox="0 0 127.14 96.36" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <path d="M107.7 8.07A105.15 105.15 0 0 0 81.47 0a72.06 72.06 0 0 0-3.36 6.88 97.68 97.68 0 0 0-29.06 0A72.37 72.37 0 0 0 45.69 0a105.89 105.89 0 0 0-26.25 8.09C2.86 32.65-1.64 56.6.6 80.21A105.73 105.73 0 0 0 32.71 96.3a77.7 77.7 0 0 0 6.89-11.16 68.42 68.42 0 0 1-10.85-5.18c.91-.66 1.8-1.35 2.66-2.06a75.83 75.83 0 0 0 64.32 0c.87.71 1.76 1.4 2.67 2.06a68.68 68.68 0 0 1-10.87 5.19 77 77 0 0 0 6.89 11.15 105.29 105.29 0 0 0 32.12-16.12c2.63-27.38-4.49-51.1-18.83-72.11ZM42.45 65.69c-6.27 0-11.44-5.75-11.44-12.79s5.06-12.8 11.44-12.8S53.98 45.85 53.87 52.9c-.11 7.04-5.01 12.79-11.42 12.79Zm42.24 0c-6.27 0-11.43-5.75-11.43-12.79s5.06-12.8 11.43-12.8 11.53 5.75 11.43 12.8c-.1 7.04-5.01 12.79-11.43 12.79Z"/>
-            </svg>
-
-        </button>
-
-        <button class="app-btn whatsapp-btn" onclick="compartilharWhatsApp()" aria-label="Compartilhar pelo WhatsApp" title="WhatsApp">
-
-            <!-- SÍMBOLO WHATSAPP -->
-            <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                <path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.49 0 .13 5.35.13 11.94c0 2.1.55 4.16 1.6 5.98L0 24l6.24-1.64a11.94 11.94 0 0 0 5.83 1.49h.01c6.58 0 11.94-5.36 11.94-11.95a11.86 11.86 0 0 0-3.5-8.42ZM12.08 21.83h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.7.97.99-3.61-.24-.37a9.9 9.9 0 0 1-1.52-5.29c0-5.47 4.46-9.93 9.94-9.93a9.88 9.88 0 0 1 7.03 2.91 9.88 9.88 0 0 1 2.91 7.04c0 5.48-4.46 9.94-9.93 9.94Zm5.45-7.44c-.3-.15-1.77-.87-2.05-.97-.28-.1-.48-.15-.68.15-.2.3-.78.97-.96 1.17-.18.2-.35.22-.65.07-.3-.15-1.27-.47-2.42-1.5-.89-.79-1.49-1.77-1.67-2.07-.18-.3-.02-.46.13-.61.13-.13.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.08-.15-.68-1.63-.93-2.23-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.06 1.03-1.06 2.5 0 1.48 1.08 2.91 1.23 3.11.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.37.2 1.89.12.58-.09 1.77-.72 2.02-1.43.25-.7.25-1.3.18-1.43-.08-.13-.28-.2-.58-.35Z"/>
-            </svg>
-
-        </button>
-
-    </div>
-
     <div class="status" id="status">Aguardando autorização...</div>
 
 </div>
@@ -370,312 +317,266 @@ Qualquer tentativa de manipulação ocorre apenas localmente no dispositivo do u
     <span id="dataFooter"></span>
 </div>
 
-<!-- ===== TELA DE ALERTA ===== -->
-<div class="alerta-fundo" id="alertaFundo">
-    <div class="alerta-caixa">
-        <div class="alerta-icone">⚠️</div>
-        <div class="alerta-titulo">LOCALIZAÇÃO NÃO DISPONÍVEL</div>
-        <div class="alerta-mensagem">
-            Autorize o GPS e aguarde a localização antes de compartilhar.
-        </div>
-        <button onclick="fecharAlerta()">ENTENDI</button>
+<!-- ===== JANELA DE AUTORIZAÇÃO ===== -->
+<div class="modal-localizacao" id="modalLocalizacao">
+
+    <div class="modal-conteudo">
+
+        <div class="icone-localizacao">📍</div>
+
+        <h2>Localização necessária</h2>
+
+        <p>
+            Autorize sua localização GPS para continuar e compartilhar seus dados.
+        </p>
+
+        <button class="botao-autorizar" id="botaoModal" onclick="autorizarPeloModal()">
+            AUTORIZAR LOCALIZAÇÃO
+        </button>
+
+        <div class="modal-mensagem" id="modalMensagem"></div>
+
     </div>
+
 </div>
 
 <script>
 
 function atualizarFooterData(){
-    const hoje=new Date();
-    document.getElementById("dataFooter").textContent=
+    const hoje = new Date();
+    document.getElementById("dataFooter").textContent =
     hoje.toLocaleDateString("pt-BR");
 }
 atualizarFooterData();
 
-let latitudeAtual=null;
-let longitudeAtual=null;
-let enderecoCarregado=false;
-let numeroVigilia=null;
+let latitudeAtual = null;
+let longitudeAtual = null;
+let localizacaoAutorizada = false;
+let compartilhamentoPendente = false;
+let watchId = null;
 
 function atualizarDataHora(){
-    const agora=new Date();
-    document.getElementById("data").textContent=agora.toLocaleDateString("pt-BR");
-    document.getElementById("hora").textContent=agora.toLocaleTimeString("pt-BR");
+    const agora = new Date();
+    document.getElementById("data").textContent =
+    agora.toLocaleDateString("pt-BR");
+
+    document.getElementById("hora").textContent =
+    agora.toLocaleTimeString("pt-BR");
 }
+
 setInterval(atualizarDataHora,1000);
 atualizarDataHora();
 
-/* ===== ALERTA ===== */
-
-function mostrarAlerta(){
-    document.getElementById("alertaFundo").classList.add("ativo");
-}
-
-function fecharAlerta(){
-    document.getElementById("alertaFundo").classList.remove("ativo");
-}
-
 /* ===== ENDEREÇO ===== */
-
 async function atualizarEndereco(latitude,longitude){
-
-    enderecoCarregado=false;
 
     try{
 
-        const r=await fetch(
+        const r = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
         );
 
-        if(!r.ok){
-            throw new Error("Falha ao consultar endereço.");
-        }
+        if(!r.ok) throw new Error("Erro na consulta");
 
-        const d=await r.json();
-        const e=d.address||{};
+        const d = await r.json();
+        const e = d.address || {};
 
-        const enderecoValido=[
-            e.road,
-            e.suburb,
-            e.neighbourhood,
-            e.city,
-            e.town,
-            e.village,
-            e.state,
-            e.country
-        ].some(Boolean);
+        document.getElementById("rua").textContent =
+        (e.road || "Rua não encontrada") +
+        (e.house_number ? ", "+e.house_number : "");
 
-        if(!enderecoValido){
-            throw new Error("Endereço não encontrado.");
-        }
+        document.getElementById("bairro").textContent =
+        e.suburb || e.neighbourhood || "";
 
-        document.getElementById("rua").textContent=
-        (e.road||"Rua não encontrada")+
-        (e.house_number?", "+e.house_number:"");
+        document.getElementById("cidade").textContent =
+        e.city || e.town || e.village || "";
 
-        document.getElementById("bairro").textContent=
-        e.suburb||e.neighbourhood||"";
+        document.getElementById("estado").textContent =
+        e.state || "";
 
-        document.getElementById("cidade").textContent=
-        e.city||e.town||e.village||"";
+        document.getElementById("cep").textContent =
+        e.postcode ? "CEP: "+e.postcode : "";
 
-        document.getElementById("estado").textContent=e.state||"";
-        document.getElementById("cep").textContent=e.postcode?"CEP: "+e.postcode:"";
-        document.getElementById("pais").textContent=e.country||"";
-
-        enderecoCarregado=true;
+        document.getElementById("pais").textContent =
+        e.country || "";
 
     }catch(e){
 
-        enderecoCarregado=false;
+        document.getElementById("status").textContent =
+        "Localização obtida, mas não foi possível consultar o endereço.";
 
-        document.getElementById("status").textContent=
-        "Não foi possível obter o endereço. Tente novamente.";
     }
 }
 
-/* ===== AUTORIZAR LOCALIZAÇÃO ===== */
+/* ===== MODAL ===== */
+function abrirModal(){
+    document.getElementById("modalLocalizacao").classList.add("ativo");
+}
+
+function fecharModal(){
+    document.getElementById("modalLocalizacao").classList.remove("ativo");
+}
+
+/* ===== AUTORIZAÇÃO GPS ===== */
+function autorizarPeloModal(){
+    document.getElementById("modalMensagem").textContent =
+    "Solicitando localização...";
+
+    autorizarLocalizacao();
+}
 
 function autorizarLocalizacao(){
 
-    const status=document.getElementById("status");
+    const status = document.getElementById("status");
 
     if(!navigator.geolocation){
-        status.textContent="Geolocalização não disponível neste navegador.";
+        status.textContent = "Seu navegador não suporta geolocalização.";
+        document.getElementById("modalMensagem").textContent =
+        "Seu navegador não suporta localização GPS.";
+        abrirModal();
         return;
     }
 
-    enderecoCarregado=false;
-    status.textContent="Obtendo localização...";
+    status.textContent = "Obtendo localização...";
 
-    numeroVigilia=navigator.geolocation.watchPosition(async(pos)=>{
+    if(watchId !== null){
+        navigator.geolocation.clearWatch(watchId);
+    }
 
-        latitudeAtual=pos.coords.latitude;
-        longitudeAtual=pos.coords.longitude;
+    watchId = navigator.geolocation.watchPosition(
 
-        document.getElementById("coordenadas").textContent=
-        latitudeAtual.toFixed(6)+", "+longitudeAtual.toFixed(6);
+        async (pos)=>{
 
-        document.getElementById("googleMaps").href=
-        `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+            latitudeAtual = pos.coords.latitude;
+            longitudeAtual = pos.coords.longitude;
 
-        status.textContent="Obtendo endereço...";
+            localizacaoAutorizada = true;
 
-        await atualizarEndereco(latitudeAtual,longitudeAtual);
+            document.getElementById("coordenadas").textContent =
+            latitudeAtual.toFixed(6)+", "+longitudeAtual.toFixed(6);
 
-        if(enderecoCarregado){
-            status.textContent="Localização atualizada.";
+            document.getElementById("googleMaps").href =
+            `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+
+            await atualizarEndereco(latitudeAtual,longitudeAtual);
+
+            status.textContent = "Localização autorizada e atualizada.";
+
+            document.getElementById("modalMensagem").textContent = "";
+
+            fecharModal();
+
+            if(compartilhamentoPendente){
+                compartilhamentoPendente = false;
+                executarCompartilhamento();
+            }
+
+        },
+
+        (erro)=>{
+
+            localizacaoAutorizada = false;
+
+            status.textContent = "Não foi possível obter a localização.";
+
+            let mensagem = "Não foi possível obter sua localização.";
+
+            if(erro.code === 1){
+                mensagem = "Permita o acesso à localização no navegador para continuar.";
+            }else if(erro.code === 2){
+                mensagem = "Localização indisponível. Tente novamente.";
+            }else if(erro.code === 3){
+                mensagem = "Tempo esgotado. Tente novamente.";
+            }
+
+            document.getElementById("modalMensagem").textContent = mensagem;
+
+            abrirModal();
+
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:20000,
+            maximumAge:0
         }
 
-    },(erro)=>{
-
-        latitudeAtual=null;
-        longitudeAtual=null;
-        enderecoCarregado=false;
-
-        status.textContent="Não foi possível obter a localização. Verifique a autorização do GPS.";
-
-    });
-
+    );
 }
 
-/* ===== VERIFICAR LOCALIZAÇÃO ===== */
-
-function localizacaoPronta(){
-
-    if(
-        latitudeAtual===null ||
-        longitudeAtual===null ||
-        !enderecoCarregado
-    ){
-        mostrarAlerta();
-        return false;
-    }
-
-    return true;
-}
-
-/* ===== MENSAGEM RGB PARA DISCORD ===== */
-
+/* ===== TEXTO PARA COMPARTILHAR ===== */
 function montarTexto(){
 
-    const data=document.getElementById("data").textContent;
-    const hora=document.getElementById("hora").textContent;
-    const coordenadas=document.getElementById("coordenadas").textContent;
+    let t = `📍 MINHA LOCALIZAÇÃO
 
-    const rua=document.getElementById("rua").textContent;
-    const bairro=document.getElementById("bairro").textContent;
-    const cidade=document.getElementById("cidade").textContent;
-    const estado=document.getElementById("estado").textContent;
-    const cep=document.getElementById("cep").textContent;
-    const pais=document.getElementById("pais").textContent;
+Data: ${document.getElementById("data").textContent}
+Hora: ${document.getElementById("hora").textContent}
 
-    const mapa=`https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+Coordenadas:
+${document.getElementById("coordenadas").textContent}
 
-    const endereco=[
-        rua,bairro,cidade,estado,cep,pais
-    ].filter(Boolean).join("\n");
+Endereço:
+${document.getElementById("rua").textContent}
+${document.getElementById("cidade").textContent}
+${document.getElementById("estado").textContent}
+${document.getElementById("pais").textContent}`;
 
-    return [
-"```ansi",
-"\u001b[35m╔══════════════════════════════════════╗",
-"║       📍 GEO - LOCALIZAÇÃO     ║",
-"╠══════════════════════════════════════╣",
-"\u001b[36m║ 📅 DATA: "+data,
-"║ 🕒 HORA: "+hora,
-"║",
-"║ 🌎 COORDENADAS GPS:",
-"║ "+coordenadas,
-"║",
-"║ 📌 ENDEREÇO:",
-"║ "+endereco.replace(/\n/g,"\n║ "),
-"║",
-"\u001b[35m╠══════════════════════════════════════╣",
-"\u001b[36m║ 🗺️ GOOGLE MAPS:",
-"║ "+mapa,
-"\u001b[35m╚══════════════════════════════════════╝",
-"```"
-    ].join("\n");
+    if(latitudeAtual !== null && longitudeAtual !== null){
+
+        t += `\n\nhttps://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+
+    }
+
+    return t;
 }
 
-/* ===== COMPARTILHAR NORMAL ===== */
+/* ===== COMPARTILHAMENTO ===== */
+function compartilhar(){
 
-async function compartilhar(){
+    if(!localizacaoAutorizada ||
+       latitudeAtual === null ||
+       longitudeAtual === null){
 
-    if(!localizacaoPronta()){
+        compartilhamentoPendente = true;
+        abrirModal();
+
         return;
     }
+
+    executarCompartilhamento();
+
+}
+
+async function executarCompartilhamento(){
+
+    const texto = montarTexto();
 
     try{
 
-        const texto=montarTexto();
-
         if(navigator.share){
+
             await navigator.share({text:texto});
-        }else{
+
+        }else if(navigator.clipboard && window.isSecureContext){
+
             await navigator.clipboard.writeText(texto);
-            alert("Mensagem copiada. Cole no aplicativo desejado.");
+
+            alert("Copiado para compartilhar.");
+
+        }else{
+
+            alert("Não foi possível compartilhar neste navegador.");
+
         }
 
     }catch(err){
 
-        if(err.name!=="AbortError"){
+        if(err.name !== "AbortError"){
             alert("Erro ao compartilhar.");
             console.error(err);
         }
-    }
-}
-
-/* ===== COPIAR MENSAGEM ===== */
-
-async function copiarMensagem(){
-
-    const texto=montarTexto();
-
-    try{
-
-        await navigator.clipboard.writeText(texto);
-        return true;
-
-    }catch(err){
-
-        const campo=document.createElement("textarea");
-        campo.value=texto;
-        campo.style.position="fixed";
-        campo.style.left="-9999px";
-
-        document.body.appendChild(campo);
-        campo.select();
-
-        const sucesso=document.execCommand("copy");
-
-        document.body.removeChild(campo);
-
-        if(!sucesso){
-            alert("Não foi possível copiar. Verifique a permissão do navegador.");
-            return false;
-        }
-
-        return true;
-    }
-}
-
-/* ===== BOTÃO DISCORD ===== */
-
-async function compartilharDiscord(){
-
-    if(!localizacaoPronta()){
-        return;
-    }
-
-    /* Abre o Discord e permite escolher o canal */
-    const janela=window.open("https://discord.com/app","_blank");
-
-    const copiado=await copiarMensagem();
-
-    if(copiado){
-
-        if(janela){
-            alert("Mensagem copiada! No Discord, escolha o canal e pressione CTRL + V.");
-        }else{
-            alert("Mensagem copiada! Abra o Discord, escolha o canal e pressione CTRL + V.");
-        }
 
     }
-}
-
-/* ===== BOTÃO WHATSAPP ===== */
-
-function compartilharWhatsApp(){
-
-    if(!localizacaoPronta()){
-        return;
-    }
-
-    const texto=montarTexto();
-
-    const url="https://wa.me/?text="+encodeURIComponent(texto);
-
-    window.open(url,"_blank");
 
 }
 
