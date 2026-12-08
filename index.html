@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -136,6 +137,7 @@ button:hover{
     margin-top:10px;
     color:#eee;
     font-size:12px;
+    min-height:18px;
 }
 
 #googleMaps{
@@ -298,24 +300,65 @@ Qualquer tentativa de manipulação ocorre apenas localmente no dispositivo do u
 
 <script>
 
+/* ===== DATA E HORA ===== */
+
 function atualizarFooterData(){
     const hoje=new Date();
+
     document.getElementById("dataFooter").textContent=
     hoje.toLocaleDateString("pt-BR");
 }
+
 atualizarFooterData();
+
+function atualizarDataHora(){
+    const agora=new Date();
+
+    document.getElementById("data").textContent=
+    agora.toLocaleDateString("pt-BR");
+
+    document.getElementById("hora").textContent=
+    agora.toLocaleTimeString("pt-BR");
+}
+
+setInterval(atualizarDataHora,1000);
+atualizarDataHora();
+
+/* ===== VARIÁVEIS GPS ===== */
 
 let latitudeAtual=null;
 let longitudeAtual=null;
 let enderecoCarregado=false;
 
-function atualizarDataHora(){
-    const agora=new Date();
-    document.getElementById("data").textContent=agora.toLocaleDateString("pt-BR");
-    document.getElementById("hora").textContent=agora.toLocaleTimeString("pt-BR");
+let watchId=null;
+let consultaEnderecoEmAndamento=false;
+
+let ultimaConsultaLat=null;
+let ultimaConsultaLon=null;
+
+const DISTANCIA_MINIMA_ATUALIZACAO=75;
+
+/* ===== DISTÂNCIA ENTRE COORDENADAS ===== */
+
+function calcularDistancia(lat1,lon1,lat2,lon2){
+
+    const R=6371000;
+
+    const rad=Math.PI/180;
+
+    const dLat=(lat2-lat1)*rad;
+    const dLon=(lon2-lon1)*rad;
+
+    const a=
+        Math.sin(dLat/2)**2+
+        Math.cos(lat1*rad)*
+        Math.cos(lat2*rad)*
+        Math.sin(dLon/2)**2;
+
+    const c=2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+
+    return R*c;
 }
-setInterval(atualizarDataHora,1000);
-atualizarDataHora();
 
 /* ===== ALERTA ===== */
 
@@ -327,63 +370,271 @@ function fecharAlerta(){
     document.getElementById("alertaFundo").classList.remove("ativo");
 }
 
-/* ===== ENDEREÇO ===== */
+/* ===== CONSULTA BIGDATACLOUD E NOMINATIM ===== */
 
 async function atualizarEndereco(latitude,longitude){
 
     enderecoCarregado=false;
 
+    const elementos={
+        rua:document.getElementById("rua"),
+        bairro:document.getElementById("bairro"),
+        cidade:document.getElementById("cidade"),
+        estado:document.getElementById("estado"),
+        cep:document.getElementById("cep"),
+        pais:document.getElementById("pais")
+    };
+
+    let dadosEndereco={
+        rua:"",
+        bairro:"",
+        cidade:"",
+        estado:"",
+        cep:"",
+        pais:""
+    };
+
+    let bigDataFuncionou=false;
+
+    /* ===== PRIMEIRA TENTATIVA: BIGDATACLOUD ===== */
+
     try{
 
-        const r=await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
-        );
+        const urlBigData=
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=pt`;
 
-        if(!r.ok){
-            throw new Error("Falha ao consultar endereço.");
+        const resposta=await fetch(urlBigData);
+
+        if(!resposta.ok){
+            throw new Error("BigDataCloud indisponível.");
         }
 
-        const d=await r.json();
-        const e=d.address||{};
+        const dados=await resposta.json();
 
-        const enderecoValido=[
-            e.road,
-            e.suburb,
-            e.neighbourhood,
-            e.city,
-            e.town,
-            e.village,
-            e.state,
-            e.country
+        dadosEndereco.bairro=
+        dados.locality||"";
+
+        dadosEndereco.cidade=
+        dados.city||dados.locality||"";
+
+        dadosEndereco.estado=
+        dados.principalSubdivision||"";
+
+        dadosEndereco.cep=
+        dados.postcode||"";
+
+        dadosEndereco.pais=
+        dados.countryName||"";
+
+        bigDataFuncionou=[
+            dadosEndereco.bairro,
+            dadosEndereco.cidade,
+            dadosEndereco.estado,
+            dadosEndereco.pais
         ].some(Boolean);
 
-        if(!enderecoValido){
-            throw new Error("Endereço não encontrado.");
+    }catch(erro){
+
+        console.warn("BigDataCloud não respondeu:",erro);
+
+    }
+
+    /* ===== SEGUNDA TENTATIVA: NOMINATIM ===== */
+
+    /*
+       O Nominatim será usado como complemento
+       para tentar encontrar rua e número.
+
+       Se ele falhar, os dados do BigDataCloud
+       continuam sendo aproveitados.
+    */
+
+    if(!bigDataFuncionou || !dadosEndereco.rua){
+
+        try{
+
+            const urlNominatim=
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&accept-language=pt-BR&zoom=18&lat=${latitude}&lon=${longitude}`;
+
+            const resposta=await fetch(urlNominatim);
+
+            if(!resposta.ok){
+                throw new Error("Nominatim indisponível.");
+            }
+
+            const dados=await resposta.json();
+
+            const e=dados.address||{};
+
+            dadosEndereco.rua=
+            e.road||e.pedestrian||e.residential||"";
+
+            if(e.house_number){
+                dadosEndereco.rua+=
+                (dadosEndereco.rua?", ":"")+e.house_number;
+            }
+
+            dadosEndereco.bairro=
+            dadosEndereco.bairro||
+            e.suburb||
+            e.neighbourhood||
+            e.quarter||
+            "";
+
+            dadosEndereco.cidade=
+            dadosEndereco.cidade||
+            e.city||
+            e.town||
+            e.village||
+            e.municipality||
+            "";
+
+            dadosEndereco.estado=
+            dadosEndereco.estado||
+            e.state||
+            "";
+
+            dadosEndereco.cep=
+            dadosEndereco.cep||
+            e.postcode||
+            "";
+
+            dadosEndereco.pais=
+            dadosEndereco.pais||
+            e.country||
+            "";
+
+        }catch(erro){
+
+            console.warn("Nominatim não respondeu:",erro);
+
         }
 
-        document.getElementById("rua").textContent=
-        (e.road||"Rua não encontrada")+
-        (e.house_number?", "+e.house_number:"");
+    }
 
-        document.getElementById("bairro").textContent=
-        e.suburb||e.neighbourhood||"";
+    /* ===== VERIFICAR SE EXISTE ENDEREÇO ===== */
 
-        document.getElementById("cidade").textContent=
-        e.city||e.town||e.village||"";
+    const enderecoValido=[
+        dadosEndereco.rua,
+        dadosEndereco.bairro,
+        dadosEndereco.cidade,
+        dadosEndereco.estado,
+        dadosEndereco.pais
+    ].some(Boolean);
 
-        document.getElementById("estado").textContent=e.state||"";
-        document.getElementById("cep").textContent=e.postcode?"CEP: "+e.postcode:"";
-        document.getElementById("pais").textContent=e.country||"";
+    if(!enderecoValido){
 
-        enderecoCarregado=true;
+        enderecoCarregado=false;
 
-    }catch(e){
+        return false;
+
+    }
+
+    /* ===== MOSTRAR ENDEREÇO ===== */
+
+    elementos.rua.textContent=
+    dadosEndereco.rua||"Rua não informada";
+
+    elementos.bairro.textContent=
+    dadosEndereco.bairro;
+
+    elementos.cidade.textContent=
+    dadosEndereco.cidade;
+
+    elementos.estado.textContent=
+    dadosEndereco.estado;
+
+    elementos.cep.textContent=
+    dadosEndereco.cep?"CEP: "+dadosEndereco.cep:"";
+
+    elementos.pais.textContent=
+    dadosEndereco.pais;
+
+    enderecoCarregado=true;
+
+    return true;
+
+}
+
+/* ===== PROCESSAR POSIÇÃO GPS ===== */
+
+async function processarPosicao(pos,forcarAtualizacao=false){
+
+    latitudeAtual=pos.coords.latitude;
+    longitudeAtual=pos.coords.longitude;
+
+    document.getElementById("coordenadas").textContent=
+    latitudeAtual.toFixed(6)+", "+longitudeAtual.toFixed(6);
+
+    document.getElementById("googleMaps").href=
+    `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+
+    let distancia=Infinity;
+
+    if(ultimaConsultaLat!==null && ultimaConsultaLon!==null){
+
+        distancia=calcularDistancia(
+            ultimaConsultaLat,
+            ultimaConsultaLon,
+            latitudeAtual,
+            longitudeAtual
+        );
+
+    }
+
+    const precisaConsultar=
+        forcarAtualizacao||
+        ultimaConsultaLat===null||
+        distancia>=DISTANCIA_MINIMA_ATUALIZACAO;
+
+    if(!precisaConsultar || consultaEnderecoEmAndamento){
+        return;
+    }
+
+    consultaEnderecoEmAndamento=true;
+
+    ultimaConsultaLat=latitudeAtual;
+    ultimaConsultaLon=longitudeAtual;
+
+    enderecoCarregado=false;
+
+    document.getElementById("status").textContent=
+    "Consultando endereço...";
+
+    try{
+
+        const sucesso=await atualizarEndereco(
+            latitudeAtual,
+            longitudeAtual
+        );
+
+        if(sucesso){
+
+            document.getElementById("status").textContent=
+            "Localização atualizada.";
+
+        }else{
+
+            document.getElementById("status").textContent=
+            "Não foi possível obter o endereço. Tente novamente.";
+
+        }
+
+    }catch(erro){
 
         enderecoCarregado=false;
 
         document.getElementById("status").textContent=
-        "Não foi possível obter o endereço. Tente novamente.";
+        "Erro ao consultar endereço.";
+
+        console.error(erro);
+
+    }finally{
+
+        consultaEnderecoEmAndamento=false;
+
     }
+
 }
 
 /* ===== AUTORIZAR LOCALIZAÇÃO ===== */
@@ -393,41 +644,104 @@ function autorizarLocalizacao(){
     const status=document.getElementById("status");
 
     if(!navigator.geolocation){
-        status.textContent="Geolocalização não disponível neste navegador.";
+
+        status.textContent=
+        "Geolocalização não disponível neste navegador.";
+
         return;
+
     }
 
-    enderecoCarregado=false;
+    /* Se o GPS já estiver ativo, apenas força uma nova leitura. */
+
+    if(watchId!==null){
+
+        status.textContent=
+        "Atualizando localização...";
+
+        navigator.geolocation.getCurrentPosition(
+
+            (pos)=>{
+
+                processarPosicao(pos,true);
+
+            },
+
+            (erro)=>{
+
+                status.textContent=
+                "Não foi possível atualizar a localização. Verifique o GPS.";
+
+            },
+
+            {
+                enableHighAccuracy:true,
+                timeout:20000,
+                maximumAge:0
+            }
+
+        );
+
+        return;
+
+    }
+
     status.textContent="Obtendo localização...";
 
-    navigator.geolocation.watchPosition(async(pos)=>{
+    watchId=navigator.geolocation.watchPosition(
 
-        latitudeAtual=pos.coords.latitude;
-        longitudeAtual=pos.coords.longitude;
+        (pos)=>{
 
-        document.getElementById("coordenadas").textContent=
-        latitudeAtual.toFixed(6)+", "+longitudeAtual.toFixed(6);
+            processarPosicao(pos);
 
-        document.getElementById("googleMaps").href=
-        `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+        },
 
-        status.textContent="Obtendo endereço...";
+        (erro)=>{
 
-        await atualizarEndereco(latitudeAtual,longitudeAtual);
+            latitudeAtual=null;
+            longitudeAtual=null;
+            enderecoCarregado=false;
 
-        if(enderecoCarregado){
-            status.textContent="Localização atualizada.";
+            if(watchId!==null){
+
+                navigator.geolocation.clearWatch(watchId);
+
+                watchId=null;
+
+            }
+
+            if(erro.code===1){
+
+                status.textContent=
+                "Permissão de localização negada.";
+
+            }else if(erro.code===2){
+
+                status.textContent=
+                "Sinal GPS indisponível. Verifique o dispositivo.";
+
+            }else if(erro.code===3){
+
+                status.textContent=
+                "Tempo esgotado ao buscar GPS. Tente novamente.";
+
+            }else{
+
+                status.textContent=
+                "Não foi possível obter a localização.";
+
+            }
+
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:20000,
+            maximumAge:0
         }
 
-    },(erro)=>{
+    );
 
-        latitudeAtual=null;
-        longitudeAtual=null;
-        enderecoCarregado=false;
-
-        status.textContent="Não foi possível obter a localização. Verifique a autorização do GPS.";
-
-    });
 }
 
 /* ===== MENSAGEM RGB PARA DISCORD ===== */
@@ -436,6 +750,7 @@ function montarTexto(){
 
     const data=document.getElementById("data").textContent;
     const hora=document.getElementById("hora").textContent;
+
     const coordenadas=document.getElementById("coordenadas").textContent;
 
     const rua=document.getElementById("rua").textContent;
@@ -445,46 +760,51 @@ function montarTexto(){
     const cep=document.getElementById("cep").textContent;
     const pais=document.getElementById("pais").textContent;
 
-    const mapa=`https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
+    const mapa=
+    `https://www.google.com/maps?q=${latitudeAtual},${longitudeAtual}`;
 
     const endereco=[
         rua,bairro,cidade,estado,cep,pais
     ].filter(Boolean).join("\n");
 
     return [
-"```ansi",
-"\u001b[35m╔══════════════════════════════════════╗",
-"\u001b[34m║       📍 GPS TRACKER - LOCALIZAÇÃO     ║",
-"\u001b[35m╠══════════════════════════════════════╣",
-"\u001b[36m║ 📅 DATA: "+data,
-"║ 🕒 HORA: "+hora,
-"║",
-"║ 🌎 COORDENADAS GPS:",
-"║ "+coordenadas,
-"║",
-"║ 📌 ENDEREÇO:",
-"║ "+endereco.replace(/\n/g,"\n║ "),
-"║",
-"\u001b[35m╠══════════════════════════════════════╣",
-"\u001b[34m║ 🗺️ GOOGLE MAPS:",
-"║ "+mapa,
-"\u001b[35m╚══════════════════════════════════════╝",
-"```"
+        "```ansi",
+        "\u001b[35m╔══════════════════════════════════════╗",
+        "\u001b[34m║       📍 GPS TRACKER - LOCALIZAÇÃO     ║",
+        "\u001b[35m╠══════════════════════════════════════╣",
+        "\u001b[36m║ 📅 DATA: "+data,
+        "║ 🕒 HORA: "+hora,
+        "║",
+        "║ 🌎 COORDENADAS GPS:",
+        "║ "+coordenadas,
+        "║",
+        "║ 📌 ENDEREÇO:",
+        "║ "+endereco.replace(/\n/g,"\n║ "),
+        "║",
+        "\u001b[35m╠══════════════════════════════════════╣",
+        "\u001b[34m║ 🗺️ GOOGLE MAPS:",
+        "║ "+mapa,
+        "\u001b[35m╚══════════════════════════════════════╝",
+        "```"
     ].join("\n");
+
 }
 
 /* ===== COMPARTILHAR ===== */
 
 async function compartilhar(){
 
-    // Impede compartilhar sem GPS e endereço carregado.
     if(
-        latitudeAtual===null ||
-        longitudeAtual===null ||
-        !enderecoCarregado
+        latitudeAtual===null||
+        longitudeAtual===null||
+        !enderecoCarregado||
+        consultaEnderecoEmAndamento
     ){
+
         mostrarAlerta();
+
         return;
+
     }
 
     try{
@@ -492,19 +812,35 @@ async function compartilhar(){
         const texto=montarTexto();
 
         if(navigator.share){
-            await navigator.share({text:texto});
-        }else{
+
+            await navigator.share({
+                text:texto
+            });
+
+        }else if(navigator.clipboard){
+
             await navigator.clipboard.writeText(texto);
+
             alert("Copiado para compartilhar.");
+
+        }else{
+
+            throw new Error("Compartilhamento não disponível.");
+
         }
 
     }catch(err){
 
         if(err.name!=="AbortError"){
+
             alert("Erro ao compartilhar.");
+
             console.error(err);
+
         }
+
     }
+
 }
 
 </script>
